@@ -1,5 +1,5 @@
 {
-  "name": "@fangjunjie/ssh-mcp-server",
+  "name": "@iflow-mcp/classfang-ssh-mcp-server",
   "version": "1.2.3",
   "description": "SSH-based MCP Server (基于 SSH 的 MCP 服务器)",
   "main": "build/index.js",

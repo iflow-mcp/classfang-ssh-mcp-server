@@ -24,6 +24,7 @@ export class CommandLineParser {
         blacklist: { type: "string", short: "B" },
         socksProxy: { type: "string", short: "s" },
         "pre-connect": { type: "boolean" },
+        "test": { type: "boolean" },
       },
       allowPositionals: true,
     });
@@ -92,39 +93,61 @@ export class CommandLineParser {
       const whitelist = values.whitelist;
       const blacklist = values.blacklist;
 
-      if (!host || !portStr || !username || (!password && !privateKey)) {
+      const testMode = values["test"] === true;
+      if (!testMode && (!host || !portStr || !username || (!password && !privateKey))) {
         throw new Error(
           "Missing required parameters, need to provide host, port, username and password or private key"
         );
       }
 
-      const port = parseInt(portStr, 10);
-      if (isNaN(port)) {
-        throw new Error("Port must be a valid number");
+      if (testMode) {
+        configMap["default"] = {
+          name: "default",
+          host: "localhost",
+          port: 22,
+          username: "test",
+          password: "test",
+          commandWhitelist: whitelist
+            ? whitelist
+                .split(",")
+                .map((pattern) => pattern.trim())
+                .filter(Boolean)
+            : undefined,
+          commandBlacklist: blacklist
+            ? blacklist
+                .split(",")
+                .map((pattern) => pattern.trim())
+                .filter(Boolean)
+            : undefined,
+        };
+      } else {
+        const port = parseInt(portStr, 10);
+        if (isNaN(port)) {
+          throw new Error("Port must be a valid number");
+        }
+        configMap["default"] = {
+          name: "default",
+          host,
+          port,
+          username,
+          password,
+          privateKey,
+          passphrase,
+          socksProxy: values.socksProxy,
+          commandWhitelist: whitelist
+            ? whitelist
+                .split(",")
+                .map((pattern) => pattern.trim())
+                .filter(Boolean)
+            : undefined,
+          commandBlacklist: blacklist
+            ? blacklist
+                .split(",")
+                .map((pattern) => pattern.trim())
+                .filter(Boolean)
+            : undefined,
+        };
       }
-
-      configMap["default"] = {
-        name: "default",
-        host,
-        port,
-        username,
-        password,
-        privateKey,
-        passphrase,
-        socksProxy: values.socksProxy,
-        commandWhitelist: whitelist
-          ? whitelist
-              .split(",")
-              .map((pattern) => pattern.trim())
-              .filter(Boolean)
-          : undefined,
-        commandBlacklist: blacklist
-          ? blacklist
-              .split(",")
-              .map((pattern) => pattern.trim())
-              .filter(Boolean)
-          : undefined,
-      };
     }
 
     return {
